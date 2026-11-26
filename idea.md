@@ -1,0 +1,6 @@
+Problem: Nurses must track continuing education (CE) hours, RN license renewal dates, and certification deadlines across multiple credentials, but paper notebooks and phone calendars get lost or forgotten, so renewals are missed. Example: an Indiana RN whose license expires Oct 31, 2027 and whose BLS certification lapses Mar 15, 2028 has no single place to see both dates plus her CE hour progress, so she risks practicing with an expired license.
+Who: Registered nurses and licensed practical nurses managing multiple licenses and certifications, especially busy hospital and clinic staff.
+Today: They juggle paper logs, spreadsheet files, and calendar alerts that don't warn about CE hour shortfalls until it's too late; missing a renewal means fines, suspended practice, and reapplication fees.
+Alternatives: (1) Generic CE tracker apps built for physicians cost monthly subscriptions and require accounts; (2) state board of nursing websites list requirements but don't track personal progress or send local reminders.
+Why this wins: A free local-first Python CLI stores everything in one local JSON file, computes CE progress and days-until-deadline, prints reminders, and exports CSV—no account, no subscription, no network, no medical advice.
+VERDICT: BUILD

@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "nurse-license-tracker"
+version = "1.0.0"
+description = "Local-first CLI for nurses to track CE hours, license renewal dates, and certification deadlines."
+readme = "README.md"
+requires-python = ">=3.9"
+authors = [{ name = "Asdale Dynamics, LLC" }]
+license = { text = "MIT" }
+
+[project.scripts]
+nurse-license-tracker = "nurse_license_tracker.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["nurse_license_tracker*"]
