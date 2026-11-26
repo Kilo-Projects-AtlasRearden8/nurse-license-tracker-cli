@@ -3,8 +3,20 @@
 from datetime import date, timedelta
 
 
+def validate_date(value: str) -> None:
+    """Raise ValueError if value is not a valid ISO-8601 date (YYYY-MM-DD)."""
+    parts = value.split("-")
+    if len(parts) != 3:
+        raise ValueError(f"Invalid date '{value}': expected YYYY-MM-DD")
+    try:
+        date(int(parts[0]), int(parts[1]), int(parts[2]))
+    except (ValueError, TypeError) as exc:
+        raise ValueError(f"Invalid date '{value}': expected YYYY-MM-DD") from exc
+
+
 def parse_date(value: str) -> date:
     """Parse an ISO-8601 date string (YYYY-MM-DD) into a date object."""
+    validate_date(value)
     year, month, day = value.split("-")
     return date(int(year), int(month), int(day))
 

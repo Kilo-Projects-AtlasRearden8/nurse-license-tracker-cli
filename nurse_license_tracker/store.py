@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import os
+from datetime import date
 from dataclasses import asdict, dataclass, field
 from typing import Any
 
@@ -64,16 +65,29 @@ class Store:
     def find_by_name(self, name: str) -> list[Credential]:
         return [c for c in self.credentials if c.name.lower() == name.lower()]
 
-    def upcoming(self, window_days: int) -> list[Credential]:
+    def upcoming(self, window_days: int, reference: date | None = None) -> list[Credential]:
         from .dates import due_within, parse_date
 
+        if reference is None:
+            reference = date.today()
         result = []
         for c in self.credentials:
-            if due_within(parse_date(c.expires), window_days):
+            if due_within(parse_date(c.expires), window_days, reference):
                 result.append(c)
-        return result
+        return sorted(result, key=lambda c: parse_date(c.expires))
 
-    def overdue(self) -> list[Credential]:
+    def overdue(self, reference: date | None = None) -> list[Credential]:
         from .dates import is_overdue, parse_date
 
-        return [c for c in self.credentials if is_overdue(parse_date(c.expires))]
+        if reference is None:
+            reference = date.today()
+        return sorted(
+            [c for c in self.credentials if is_overdue(parse_date(c.expires), reference)],
+            key=lambda c: parse_date(c.expires),
+        )
+
+    def sorted_by_expiry(self) -> list[Credential]:
+        """Return all credentials sorted by expiry date, soonest first."""
+        from .dates import parse_date
+
+        return sorted(self.credentials, key=lambda c: parse_date(c.expires))

@@ -9,6 +9,7 @@ from nurse_license_tracker.dates import (
     due_within,
     is_overdue,
     parse_date,
+    validate_date,
 )
 
 
@@ -92,6 +93,23 @@ class CeProgressTests(unittest.TestCase):
         percent, met = ce_progress(5, 0)
         self.assertEqual(percent, 0.0)
         self.assertFalse(met)
+
+
+class ValidateDateTests(unittest.TestCase):
+    def test_accepts_valid_iso_date(self):
+        validate_date("2027-10-31")
+
+    def test_rejects_wrong_format(self):
+        with self.assertRaises(ValueError):
+            validate_date("10-31-2027")
+
+    def test_rejects_bad_month(self):
+        with self.assertRaises(ValueError):
+            validate_date("2027-13-01")
+
+    def test_rejects_non_date(self):
+        with self.assertRaises(ValueError):
+            validate_date("not-a-date")
 
 
 if __name__ == "__main__":

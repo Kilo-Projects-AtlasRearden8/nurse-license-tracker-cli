@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import csv
+import os
 from typing import Any
 
 from .dates import days_until, parse_date
@@ -36,6 +37,7 @@ def credential_rows(store: Store) -> list[dict[str, Any]]:
 
 def export_csv(store: Store, path: str) -> None:
     """Write all credentials to a CSV file at path."""
+    os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
     fieldnames = [
         "name",
         "kind",

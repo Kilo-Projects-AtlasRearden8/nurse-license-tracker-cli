@@ -6,7 +6,7 @@ import argparse
 import sys
 from typing import Sequence
 
-from .dates import days_until, format_date, is_overdue, parse_date
+from .dates import ce_progress, days_until, format_date, is_overdue, parse_date
 from .export import export_csv
 from .store import Credential, Store, DEFAULT_DATA_FILE
 
@@ -15,9 +15,9 @@ def _store_from_args(data_file: str | None) -> Store:
     return Store.load(data_file or DEFAULT_DATA_FILE)
 
 
-def _credential_table(store: Store) -> list[list[str]]:
+def _credential_table(credentials: list) -> list[list[str]]:
     rows: list[list[str]] = []
-    for c in store.credentials:
+    for c in credentials:
         expires = parse_date(c.expires)
         delta = days_until(expires)
         status = "OVERDUE" if is_overdue(expires) else f"{delta} days"
@@ -57,10 +57,14 @@ def cmd_log_ce(args: argparse.Namespace) -> int:
         c.ce_completed += args.hours
     store.save()
     for c in matches:
-        print(
+        percent, met = ce_progress(c.ce_completed, c.ce_required)
+        line = (
             f"Logged {args.hours} CE hour(s) for {c.name} ({c.kind}): "
-            f"{c.ce_completed}/{c.ce_required} hours"
+            f"{c.ce_completed}/{c.ce_required} hours ({percent}%)"
         )
+        if c.ce_required > 0 and c.ce_completed > c.ce_required:
+            line += " — above required total"
+        print(line)
     return 0
 
 
@@ -70,7 +74,7 @@ def cmd_list(args: argparse.Namespace) -> int:
         print("No credentials tracked yet. Add one with 'add-nurse' or 'add-cert'.")
         return 0
     header = ["Name", "Kind", "Number", "State", "Expires", "Status", "CE"]
-    rows = _credential_table(store)
+    rows = _credential_table(store.sorted_by_expiry())
     widths = [max(len(str(row[i])) for row in [header] + rows) for i in range(len(header))]
 
     def line(row: list[str]) -> str:
